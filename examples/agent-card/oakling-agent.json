@@ -1,0 +1,49 @@
+{
+  "name": "Billing",
+  "description": "Answers billing questions and makes invoice summaries.",
+  "supportedInterfaces": [
+    {
+      "url": "https://oakling.example.com/a2a/agents/agent-billing-3f9a1c",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "version": "3",
+  "capabilities": {
+    "streaming": true
+  },
+  "securitySchemes": {
+    "bearer": {
+      "httpAuthSecurityScheme": {
+        "scheme": "bearer"
+      }
+    }
+  },
+  "securityRequirements": [
+    {
+      "schemes": {
+        "bearer": {}
+      }
+    }
+  ],
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "invoice-summary",
+      "name": "Invoice summary",
+      "description": "Summarises one invoice",
+      "tags": [
+        "billing"
+      ]
+    }
+  ],
+  "x-platform": {
+    "identity_id": "agent-billing-3f9a1c",
+    "tags": []
+  }
+}

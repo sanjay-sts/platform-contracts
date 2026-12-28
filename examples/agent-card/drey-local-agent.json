@@ -1,0 +1,15 @@
+{
+  "description": "Finds and summarises sources.",
+  "name": "researcher",
+  "url": "http://127.0.0.1/a2a/researcher",
+  "version": "0.3.0",
+  "x-platform": {
+    "identity_id": "local.researcher",
+    "tags": [
+      "data:internal",
+      "env:dev",
+      "owner:sanjay-s",
+      "risk:readonly"
+    ]
+  }
+}
