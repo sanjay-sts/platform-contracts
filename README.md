@@ -6,7 +6,7 @@ implemented by both halves of the platform:
 - the **server platform** (`agentprint`) — Python engine, web UI, registry, hosting
 - the **desktop platform** (working name "desk agent") — sovereign offline Go engine
 
-> Status: **v0.1 draft**. Interfaces will change. The repo name is a
+> Status: **v0.3 draft**. Interfaces will change. The repo name is a
 > brand-neutral placeholder; the project brand is not yet decided.
 
 ## Contracts
@@ -15,7 +15,7 @@ implemented by both halves of the platform:
 |---|---|
 | `contracts/tags.md` + `tags.schema.json` | Tag vocabulary — mandatory tagging for every platform object |
 | `contracts/workload-identity.schema.json` + `workload-identity.md` | Identity for `user` / `agent` / `mcp-server` principals, X.509-capable |
-| `contracts/registry-sync.openapi.yaml` + `registry-sync.md` | One-way catalog sync (server → desktop), 7 object types |
+| `contracts/registry-sync.openapi.yaml` + `registry-sync.md` + `skill-frontmatter.schema.json` | One-way catalog sync (server → desktop), 7 object types; shared examples in `examples/registry-sync/` |
 | `contracts/deploy-push.openapi.yaml` + `deploy-push.md` | App deploy push (desktop → server hosting) |
 | `contracts/agent-card.md` + `agent-card.schema.json` | A2A agent-card profile both engines publish |
 | `contracts/okf-serving.md` + `knowledge-manifest.schema.json` | How knowledge bundles (Google OKF) are served and synced |

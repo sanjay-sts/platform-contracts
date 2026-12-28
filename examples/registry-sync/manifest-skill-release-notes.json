@@ -1,0 +1,27 @@
+{
+  "type": "skill",
+  "name": "release-notes",
+  "version": "3",
+  "tags": [
+    "docs"
+  ],
+  "files": [
+    {
+      "path": "SKILL.md",
+      "size": 397,
+      "sha256": "2847cf622dd302c22d64def9e079d0d2b3b74b9d4cec061010c68d3138f61944"
+    },
+    {
+      "path": "references/sections.md",
+      "size": 83,
+      "sha256": "a2795439be5693a822d33626a14eec9b747b4ccd2df652f50f47528e163c28fd"
+    }
+  ],
+  "sub_skills": [
+    {
+      "name": "changelog-style",
+      "version": "2"
+    }
+  ],
+  "sub_skills_unavailable": 1
+}

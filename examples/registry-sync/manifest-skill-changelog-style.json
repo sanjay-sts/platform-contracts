@@ -1,0 +1,13 @@
+{
+  "type": "skill",
+  "name": "changelog-style",
+  "version": "2",
+  "tags": [],
+  "files": [
+    {
+      "path": "SKILL.md",
+      "size": 237,
+      "sha256": "c32767a4ee53b8b4754e49b7fa3efb88b2c1d18821448465504b9de167e090a7"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "entries": [
+    {
+      "type": "skill",
+      "name": "changelog-style",
+      "version": "2",
+      "etag": "sk_41c07be2a9d3",
+      "tags": [],
+      "deleted": false
+    },
+    {
+      "type": "skill",
+      "name": "release-notes",
+      "version": "3",
+      "etag": "sk_7d41b9c0e215",
+      "tags": [
+        "docs"
+      ],
+      "deleted": false
+    },
+    {
+      "type": "prompt",
+      "name": "support-greeting",
+      "version": "0",
+      "etag": "revoked:pg_3f2a91c0d4be",
+      "tags": [],
+      "deleted": true
+    }
+  ],
+  "next": "eyJ0cyI6IjIwMjYtMTItMjhUMDA6MDA6MDArMDA6MDAiLCJrIjoic2tpbGwvcmVsZWFzZS1ub3RlcyJ9"
+}

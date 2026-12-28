@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sanjay-sts/platform-contracts/contracts/skill-frontmatter.schema.json",
+  "title": "Skill SKILL.md frontmatter",
+  "description": "The YAML frontmatter of the SKILL.md a server serves for a skill object through Registry Sync. Only the keys the contract gives a meaning are listed; any other key is allowed and a client ignores the ones it does not know.",
+  "type": "object",
+  "required": ["name", "description"],
+  "additionalProperties": true,
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "The skill's identifier. Equals the object's name in the catalog."
+    },
+    "title": {
+      "type": "string",
+      "description": "Optional display name. Omitted when it would equal name."
+    },
+    "description": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Required since v0.3.0: what the skill does and when to use it. At least one character that is not whitespace."
+    }
+  }
+}
