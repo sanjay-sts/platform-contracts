@@ -1,6 +1,7 @@
 ---
 name: changelog-style
-description: How one line of a changelog is worded. Use when writing or checking changelog lines.
+description: How one line of a changelog is worded. Use when writing or checking changelog
+  lines.
 ---
 # Changelog style
 

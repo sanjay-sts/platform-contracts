@@ -1,7 +1,8 @@
 ---
 name: release-notes
 title: Release notes
-description: Writes release notes from a list of merged changes. Use when a version is about to ship.
+description: Writes release notes from a list of merged changes. Use when a version
+  is about to ship.
 tags:
 - docs
 sub-skills:

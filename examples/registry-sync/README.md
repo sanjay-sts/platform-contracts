@@ -9,7 +9,7 @@ tests, so both sides are held to the same bytes.
 | `catalog-page.json` | A `CatalogPage`: two skills and one tombstone |
 | `manifest-skill-release-notes.json` | An `ObjectManifest` of a skill that links two skills: one the caller can read (`sub_skills`), one it cannot (`sub_skills_unavailable`) |
 | `manifest-skill-changelog-style.json` | The manifest of the linked skill |
-| `files/skill/<name>/…` | The files those manifests list; sizes and `sha256` values match these bytes |
+| `files/skill/<name>/…` | The files those manifests list; sizes and `sha256` values match these bytes. Each `SKILL.md` is byte for byte what Oakling serves for such a skill (its test builds it again) |
 | `archive-index.json` | The `oakling-archive.json` index of an archive of both skills, with one requested name missing |
 | `invalid/skill-without-description/SKILL.md` | Must be refused: no `description` |
 | `invalid/skill-blank-description/SKILL.md` | Must be refused: `description` is only spaces |
