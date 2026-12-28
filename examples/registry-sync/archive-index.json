@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "type": "skill",
+  "label": null,
+  "objects": [
+    {
+      "name": "changelog-style",
+      "version": "2",
+      "etag": "sk_41c07be2a9d3",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "size": 235,
+          "sha256": "f7a1ba6d708d943bf0d99a63b6b08f9054ce38b787bde5427002fdb9e8426766"
+        }
+      ]
+    },
+    {
+      "name": "release-notes",
+      "version": "3",
+      "etag": "sk_7d41b9c0e215",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "size": 395,
+          "sha256": "2a5cf2ddb707fd7764da20c333363cd2cc1fa500d53f7dfda0599a029767d052"
+        },
+        {
+          "path": "references/sections.md",
+          "size": 83,
+          "sha256": "a2795439be5693a822d33626a14eec9b747b4ccd2df652f50f47528e163c28fd"
+        }
+      ]
+    }
+  ],
+  "missing": [
+    "legal-wording"
+  ]
+}

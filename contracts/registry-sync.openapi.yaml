@@ -1,12 +1,15 @@
 openapi: 3.0.3
 info:
   title: Registry Sync API
-  version: 0.2.0
+  version: 0.3.0
   description: >
     One-way catalog sync, server -> desktop. The server registry is the
     source of truth; clients never push registry objects (publish-from-
     desktop is a deferred v2 feature). Clients poll with a cursor and
-    download files verified by sha256.
+    download files verified by sha256. v0.3.0 adds linked skills on a
+    skill's manifest, the archive, keys limited to one object type (403),
+    label and version pins, and a required description in a skill's
+    SKILL.md (skill-frontmatter.schema.json).
 security:
   - bearerAuth: []
 paths:
@@ -26,6 +29,14 @@ paths:
           description: Opaque cursor from a previous response.
           schema:
             type: string
+        - name: label
+          in: query
+          required: false
+          description: >-
+            Pin. Serve each object at the version this label points at, with
+            no fallback. A server that has no labels answers 400.
+          schema:
+            type: string
       responses:
         '200':
           description: Catalog page.
@@ -34,9 +45,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/CatalogPage'
         '400':
-          description: Invalid object type or undecodable cursor.
+          description: Invalid object type, undecodable cursor or invalid pin.
         '401':
           description: Missing or invalid credential.
+        '403':
+          description: >-
+            The credential is valid but may not read this object type. A key
+            limited to one type gets this for any other type, and on the
+            catalog when `type` is absent.
   /v0/registry/objects/{object_type}/{name}:
     get:
       operationId: getObjectManifest
@@ -52,6 +68,21 @@ paths:
           required: true
           schema:
             type: string
+        - name: label
+          in: query
+          required: false
+          description: >-
+            Pin. Serve each object at the version this label points at, with
+            no fallback. A server that has no labels answers 400.
+          schema:
+            type: string
+        - name: version
+          in: query
+          required: false
+          description: >-
+            Pin. Serve exactly this version. Not together with `label` (400).
+          schema:
+            type: string
       responses:
         '200':
           description: Object manifest.
@@ -59,10 +90,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ObjectManifest'
+        '400':
+          description: Invalid pin.
         '401':
           description: Missing or invalid credential.
+        '403':
+          description: >-
+            The credential is valid but may not read this object type. A key
+            limited to one type gets this for any other type, and on the
+            catalog when `type` is absent.
         '404':
-          description: Unknown object.
+          description: >-
+            Unknown object, or nothing at the pin. An object the caller may
+            not read answers exactly as an unknown one.
   /v0/registry/objects/{object_type}/{name}/files/{path}:
     get:
       operationId: getObjectFile
@@ -84,6 +124,21 @@ paths:
           description: Manifest-relative file path (URL-encoded).
           schema:
             type: string
+        - name: label
+          in: query
+          required: false
+          description: >-
+            Pin. Serve each object at the version this label points at, with
+            no fallback. A server that has no labels answers 400.
+          schema:
+            type: string
+        - name: version
+          in: query
+          required: false
+          description: >-
+            Pin. Serve exactly this version. Not together with `label` (400).
+          schema:
+            type: string
       responses:
         '200':
           description: File bytes.
@@ -92,10 +147,73 @@ paths:
               schema:
                 type: string
                 format: binary
+        '400':
+          description: Invalid pin.
         '401':
           description: Missing or invalid credential.
+        '403':
+          description: >-
+            The credential is valid but may not read this object type. A key
+            limited to one type gets this for any other type, and on the
+            catalog when `type` is absent.
         '404':
-          description: Unknown object or path.
+          description: Unknown object or path, or nothing at the pin.
+  /v0/registry/archive:
+    get:
+      operationId: getArchive
+      summary: Many objects of one type in one zip, with an index.
+      description: >-
+        Optional for a server (404 when absent) and for a client. The zip
+        holds `<name>/<path>` for every file of every object and a root
+        `oakling-archive.json` (ArchiveIndex). Only objects the caller may
+        read are in it.
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/ObjectType'
+        - name: name
+          in: query
+          required: false
+          description: >-
+            Repeatable. Only these objects. Without it, every object of the
+            type the caller may read.
+          schema:
+            type: array
+            items:
+              type: string
+          style: form
+          explode: true
+        - name: label
+          in: query
+          required: false
+          description: >-
+            Pin. Serve each object at the version this label points at, with
+            no fallback. A server that has no labels answers 400.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The zip. An empty set is a zip with the index alone.
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: >-
+            Missing or invalid type, invalid pin, or the set is over the
+            server's limits (ask again in parts by `name`).
+        '401':
+          description: Missing or invalid credential.
+        '403':
+          description: >-
+            The credential is valid but may not read this object type. A key
+            limited to one type gets this for any other type, and on the
+            catalog when `type` is absent.
+        '429':
+          description: Too many archives are being built. Retry after `Retry-After`.
 components:
   schemas:
     ObjectType:
@@ -168,6 +286,81 @@ components:
                 minimum: 0
               sha256:
                 type: string
+        sub_skills:
+          type: array
+          description: >-
+            Type `skill` only, and only when the served version links other
+            skills: the linked skills the caller may read, each at the version
+            the parent was saved with. A linked skill is an object of its own;
+            its files are not in this manifest.
+          items:
+            $ref: '#/components/schemas/LinkedSkill'
+        sub_skills_unavailable:
+          type: integer
+          minimum: 0
+          description: >-
+            Present with `sub_skills`: how many linked skills the caller may
+            not read. They are not named.
+    LinkedSkill:
+      type: object
+      required: [name, version]
+      properties:
+        name:
+          type: string
+          description: The linked skill's object name.
+        version:
+          type: string
+          description: >-
+            The version of the linked skill that the parent was saved with.
+            It can differ from the version the catalog lists for that skill.
+    ManifestFile:
+      type: object
+      required: [path, size, sha256]
+      properties:
+        path:
+          type: string
+        size:
+          type: integer
+          minimum: 0
+        sha256:
+          type: string
+    ArchiveIndex:
+      type: object
+      required: [format, type, objects, missing]
+      properties:
+        format:
+          type: integer
+          enum: [1]
+        type:
+          $ref: '#/components/schemas/ObjectType'
+        label:
+          type: string
+          nullable: true
+          description: The label pin of the request, null without one.
+        objects:
+          type: array
+          items:
+            type: object
+            required: [name, version, etag, files]
+            properties:
+              name:
+                type: string
+              version:
+                type: string
+              etag:
+                type: string
+              files:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ManifestFile'
+        missing:
+          type: array
+          description: >-
+            Every requested name that is not in the zip, in request order. A
+            name the caller may not read and a name that does not exist look
+            the same.
+          items:
+            type: string
   securitySchemes:
     bearerAuth:
       type: http
