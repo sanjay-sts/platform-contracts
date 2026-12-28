@@ -2,32 +2,81 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/sanjay-sts/platform-contracts/contracts/agent-card.schema.json",
   "title": "Platform Agent Card Profile",
-  "description": "Constraints this platform adds on top of the A2A agent card. Extra A2A fields are allowed.",
+  "description": "Constraints this platform adds on top of the A2A agent card (profile v0.2). Extra A2A fields are allowed. The agent's address is `supportedInterfaces[].url` (A2A 1.0) or `url` (earlier A2A); one of the two is required.",
   "type": "object",
-  "required": ["name", "description", "url", "version", "x-platform"],
+  "required": [
+    "name",
+    "description",
+    "version",
+    "x-platform"
+  ],
+  "anyOf": [
+    {
+      "required": [
+        "url"
+      ]
+    },
+    {
+      "required": [
+        "supportedInterfaces"
+      ]
+    }
+  ],
   "properties": {
-    "name": { "type": "string", "minLength": 1 },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
     "description": {
       "type": "string",
       "minLength": 1,
       "maxLength": 1024,
       "description": "Routing description ONLY — what this agent is for. Never the agent's instruction/system prompt."
     },
-    "url": { "type": "string", "format": "uri" },
-    "version": { "type": "string" },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "supportedInterfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "description": "A2A 1.0: where and how the agent is called."
+    },
+    "version": {
+      "type": "string"
+    },
     "x-platform": {
       "type": "object",
-      "required": ["identity_id", "tags"],
+      "required": [
+        "identity_id",
+        "tags"
+      ],
       "additionalProperties": false,
       "properties": {
         "identity_id": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9._-]*$",
-          "description": "The agent's workload-identity id issued by the registry."
+          "description": "The id the registry knows the agent by: its workload identity. A card without it is not a platform card.",
+          "minLength": 1
         },
         "tags": {
           "type": "array",
-          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*:[a-z0-9._@/-]+$" },
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*:[a-z0-9._@/-]+$"
+          },
           "uniqueItems": true
         }
       }
